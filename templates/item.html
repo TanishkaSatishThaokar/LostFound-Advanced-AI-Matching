@@ -1,0 +1,180 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ item.title }} | Lost & Found{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <a href="{% url 'browse' %}" class="text-decoration-none">
+        ← Back to browse
+    </a>
+
+    <div class="row g-4 mt-1">
+
+        <!-- Item Details -->
+        <div class="col-lg-6">
+            <div class="panel">
+
+                <div class="thumb rounded-4 mb-3"
+                     style="height:220px;font-size:5rem">
+
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="{{ item.title }}">
+                    {% else %}
+                        {{ item.emoji }}
+                    {% endif %}
+
+                </div>
+
+                <span class="tag tag-{{ item.item_type }}">
+                    {{ item.item_type|upper }}
+                </span>
+
+                {% if item.status == 'resolved' %}
+                    <span class="tag tag-resolved">
+                        RESOLVED
+                    </span>
+                {% endif %}
+
+                <h4 class="fw-bold mt-2">
+                    {{ item.title }}
+                </h4>
+
+                <p class="text-muted mb-1">
+                    📍 {{ item.location }} ·
+                    {{ item.get_item_type_display|lower }}
+                    {{ item.reported_ago }}
+                </p>
+
+                <p class="mb-2">{{ item.description }}</p>
+                {% if item.appearance %}<p class="small mb-1"><b>Appearance:</b> {{ item.appearance }}</p>{% endif %}
+                {% if item.color %}<p class="small mb-1"><b>Colour:</b> {{ item.color }}</p>{% endif %}
+                {% if item.brand %}<p class="small mb-1"><b>Brand:</b> {{ item.brand }}</p>{% endif %}
+                {% if item.distinctive_features %}<p class="small mb-0"><b>Unique features:</b> {{ item.distinctive_features }}</p>{% endif %}
+
+                <hr>
+
+                <p class="small text-muted mb-1">
+                    **Category:** {{ item.category }}
+                </p>
+
+                <p class="small text-muted mb-0">
+                    **Date lost/found:** {{ item.date_event|date:"d M Y" }}
+                </p>
+
+            </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="col-lg-6">
+
+            {% if item.item_type == 'found' and item.status == 'open' %}
+
+                <div class="panel">
+                    <h5 class="fw-bold">
+                        Claim this item
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        If you believe this item belongs to you,
+                        please contact the administrator for
+                        assistance with verification.
+                    </p>
+                </div>
+
+            {% elif item.status == 'resolved' %}
+
+                <div class="panel">
+                    <h5 class="fw-bold mb-1">
+                        This item has been resolved
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        It has been returned to its owner.
+                    </p>
+                </div>
+
+            {% else %}
+
+                <div class="panel">
+                    <h5 class="fw-bold">
+                        Found this item?
+                    </h5>
+
+                    <p class="text-muted">
+                        Report it so the owner can get in touch.
+                    </p>
+
+                    <a class="btn btn-navy"
+                       href="{% url 'report' %}?type=found">
+                        Report found item
+                    </a>
+                </div>
+
+            {% endif %}
+
+            <!-- Admin-only Information -->
+            {% if user.is_staff %}
+
+                <div class="panel mt-4">
+                    <h5 class="fw-bold">
+                        Admin only
+                    </h5>
+
+                    <ul class="list-unstyled small mb-0">
+
+                        <li class="mb-1">
+                            <b>Reported by:</b>
+                            {{ item.reported_by.first_name|default:item.reported_by.username }}
+
+                            ({{ item.reported_by.email|default:"no email" }})
+
+                            {% if item.reported_by.profile.usn %}
+                                · {{ item.reported_by.profile.usn }}
+                            {% endif %}
+                        </li>
+
+                        <li>
+                            <b>Hidden verification detail:</b>
+                            {{ item.verification_detail|default:"—" }}
+                        </li>
+
+                    </ul>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% if item.status == 'open' %}
+    <section class="mt-4 mb-5">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div><h4 class="fw-bold mb-1">🤖 AI suggested matches</h4><p class="text-muted mb-0 small">Ranked using semantic AI, keyword and spelling similarity, unique features, colour, brand, date, location and image patterns. Scores are similarity rankings, not proof of ownership.</p></div>
+            <span class="match">{{ matches|length }} potential match{{ matches|length|pluralize }}</span>
+        </div>
+        <div class="row g-3">
+        {% for result in matches %}
+            <div class="col-md-6 col-xl-4"><a class="item-card" href="{% url 'item_detail' result.item.pk %}">
+                <div class="thumb">{% if result.item.image %}<img src="{{ result.item.image.url }}" alt="">{% else %}{{ result.item.emoji }}{% endif %}</div>
+                <div class="p-3"><div class="d-flex justify-content-between align-items-center gap-2"><span class="tag tag-{{ result.item.item_type }}">{{ result.item.item_type|upper }}</span><strong class="text-primary">{{ result.score }}% match</strong></div>
+                    <h6 class="fw-bold mt-2 mb-1">{{ result.item.title }}</h6><p class="text-muted small mb-2">📍 {{ result.item.location }} · {{ result.item.date_event|date:"d M Y" }}</p>
+                    <div class="bar mb-2"><span style="width:{{ result.score }}%"></span></div>
+                    <div class="small text-muted">{% for reason in result.reasons %}<span class="d-block">✓ {{ reason }}</span>{% empty %}<span>Some report details are similar.</span>{% endfor %}</div>
+                    <span class="small text-muted d-block mt-1">Evidence coverage: {{ result.coverage }}%</span>
+                    {% if result.semantic_enabled %}<span class="small text-success d-block">Semantic AI enabled</span>{% else %}<span class="small text-muted d-block">Keyword/fuzzy fallback</span>{% endif %}
+                    <span class="small fw-semibold d-block mt-2">{{ result.confidence }} · View report →</span>
+                </div></a></div>
+        {% empty %}
+            <div class="col-12"><div class="panel"><p class="mb-0 text-muted">No strong potential matches have been found yet. New reports will be compared automatically.</p></div></div>
+        {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+</div>
+
+{% endblock %}

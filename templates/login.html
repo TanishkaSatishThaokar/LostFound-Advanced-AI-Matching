@@ -1,0 +1,160 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+
+<section class="auth-wrap">
+    <div style="
+        width: 100%;
+        max-width: 450px;
+        margin: 0 auto;
+        padding: 70px 15px;
+        box-sizing: border-box;
+    ">
+
+        <!-- CENTRED TAGLINE -->
+        <p style="
+            width: 100%;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 17px;
+        ">
+            Your campus lost and found, all in one place.
+        </p>
+
+        <!-- LOGIN CARD -->
+        <div class="panel">
+
+            <!-- TABS -->
+            <ul class="nav nav-pills nav-fill mb-4">
+
+                <li class="nav-item">
+                    <button
+                        type="button"
+                        class="nav-link {% if active_tab != 'register' %}active{% endif %}"
+                        data-bs-toggle="pill"
+                        data-bs-target="#li">
+                        Sign In
+                    </button>
+                </li>
+
+                <li class="nav-item">
+                    <button
+                        type="button"
+                        class="nav-link {% if active_tab == 'register' %}active{% endif %}"
+                        data-bs-toggle="pill"
+                        data-bs-target="#rg">
+                        Create Account
+                    </button>
+                </li>
+
+            </ul>
+
+            <div class="tab-content">
+
+                <!-- SIGN IN -->
+                <div
+                    class="tab-pane fade {% if active_tab != 'register' %}show active{% endif %}"
+                    id="li">
+
+                    <form method="post" action="{% url 'login' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ next }}">
+
+                        {% if form.errors %}
+                            <div class="alert alert-danger py-2 small">
+                                Wrong email or password. Please try again.
+                            </div>
+                        {% endif %}
+
+                        <input
+                            class="form-control mb-3"
+                            name="username"
+                            value="{{ form.username.value|default:'' }}"
+                            placeholder="College email"
+                            required
+                        >
+
+                        <input
+                            type="password"
+                            class="form-control mb-3"
+                            name="password"
+                            placeholder="Password"
+                            required
+                        >
+
+                        <button class="btn btn-navy w-100">
+                            Sign In
+                        </button>
+                    </form>
+
+                </div>
+
+                <!-- CREATE ACCOUNT -->
+                <div
+                    class="tab-pane fade {% if active_tab == 'register' %}show active{% endif %}"
+                    id="rg">
+
+                    <form method="post" action="{% url 'register' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ next }}">
+
+                        {% if rform.errors %}
+                            <div class="alert alert-danger py-2 small">
+                                {% for field in rform %}
+                                    {% for e in field.errors %}
+                                        {{ field.label }}: {{ e }}<br>
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <input
+                            class="form-control mb-3"
+                            name="full_name"
+                            value="{{ rform.full_name.value|default:'' }}"
+                            placeholder="Full name"
+                            required
+                        >
+
+                        <input
+                            class="form-control mb-3"
+                            name="usn"
+                            value="{{ rform.usn.value|default:'' }}"
+                            placeholder="USN"
+                            required
+                        >
+
+                        <input
+                            type="email"
+                            class="form-control mb-3"
+                            name="email"
+                            value="{{ rform.email.value|default:'' }}"
+                            placeholder="College email"
+                            required
+                        >
+
+                        <input
+                            type="password"
+                            class="form-control mb-3"
+                            name="password"
+                            placeholder="Password (min 8 characters)"
+                            required
+                        >
+
+                        <button class="btn btn-navy w-100">
+                            Create Account
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

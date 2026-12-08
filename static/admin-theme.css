@@ -1,0 +1,27 @@
+/* Skins Django's /admin/ with the Lost & Found look */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
+:root{
+  --primary:#2563EB; --secondary:#1E40AF; --accent:#99F6E4;
+  --primary-fg:#fff; --header-color:#fff; --header-branding-color:#fff; --header-link-color:#fff;
+  --link-fg:#2563EB; --link-hover-color:#0F766E; --breadcrumbs-bg:#2563EB;
+  --button-bg:#2563EB; --button-hover-bg:#1E40AF;
+  --default-button-bg:#14B8A6; --default-button-hover-bg:#0F9488;
+  --selected-row:#EAF3FF;
+}
+html,body{font-family:"Outfit","Segoe UI",system-ui,Arial,sans-serif}
+html:not([data-theme="dark"]) body{
+  background:radial-gradient(650px 420px at 0% 0%,rgba(250,204,21,.22),transparent),
+             radial-gradient(600px 400px at 100% 10%,rgba(96,165,250,.20),transparent),
+             radial-gradient(650px 420px at 100% 100%,rgba(52,211,153,.18),transparent),#F6FAFF;
+  background-attachment:fixed;
+}
+#header{background:linear-gradient(90deg,#2563EB,#14B8A6);box-shadow:0 4px 18px rgba(37,99,235,.18)}
+#site-name a{font-weight:800;letter-spacing:.2px}
+div.breadcrumbs{background:linear-gradient(90deg,#2563EB,#14B8A6)}
+.module{border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(37,99,235,.07)}
+.module h2,.module caption,.inline-group h2{background:linear-gradient(90deg,#2563EB,#14B8A6);color:#fff}
+.button,input[type=submit],input[type=button],a.button{border-radius:12px}
+.button.default,input[type=submit].default,.submit-row input.default{background:linear-gradient(90deg,#2563EB,#14B8A6);border:0;color:#fff}
+.object-tools a:link,.object-tools a:visited{border-radius:999px;background:linear-gradient(90deg,#2563EB,#14B8A6)}
+input[type=text],input[type=password],input[type=email],input[type=number],input[type=url],input[type=date],textarea,select{border-radius:10px}
+

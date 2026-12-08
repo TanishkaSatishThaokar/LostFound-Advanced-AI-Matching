@@ -1,0 +1,3 @@
+# Optional advanced semantic AI layer (downloads the model on first use).
+# Install after requirements.txt: pip install -r requirements-ai.txt
+sentence-transformers>=3.0

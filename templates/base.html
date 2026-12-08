@@ -1,0 +1,174 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}Home{% endblock %} · Campus Lost &amp; Found</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="{% static 'style.css' %}" rel="stylesheet">
+</head>
+
+<body>
+
+{% with page=request.resolver_match.url_name kind=request.GET.type %}
+
+<nav class="navbar navbar-expand-xl sticky-top">
+    <div class="container">
+
+        <!-- Logo -->
+        <a class="navbar-brand" href="{% url 'home' %}">
+            <span class="logo">📍</span>
+            Lost&amp;Found
+        </a>
+
+        <!-- Mobile Navigation Toggle -->
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#n">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="n">
+
+            <!-- Navigation Links -->
+            <ul class="navbar-nav mx-auto gap-xl-1">
+
+                <li class="nav-item">
+                    <a class="nav-link nav-pill {% if page == 'home' %}active{% endif %}"
+                       href="{% url 'home' %}">
+                        Home
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link nav-pill {% if page == 'browse' and not kind %}active{% endif %}"
+                       href="{% url 'browse' %}">
+                        Browse Items
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link nav-pill {% if page == 'browse' and kind == 'lost' %}active{% endif %}"
+                       href="{% url 'browse' %}?type=lost">
+                        Lost Items
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link nav-pill {% if page == 'browse' and kind == 'found' %}active{% endif %}"
+                       href="{% url 'browse' %}?type=found">
+                        Found Items
+                    </a>
+                </li>
+
+                {% if user.is_staff %}
+
+                    <li class="nav-item">
+                        <a class="nav-link nav-pill {% if page == 'admin_panel' %}active{% endif %}"
+                           href="{% url 'admin_panel' %}">
+                            Admin Panel
+                        </a>
+                    </li>
+
+                {% elif user.is_authenticated %}
+
+                    <li class="nav-item">
+                        <a class="nav-link nav-pill {% if page == 'dashboard' %}active{% endif %}"
+                           href="{% url 'dashboard' %}">
+                            My Dashboard
+                        </a>
+                    </li>
+
+                {% endif %}
+
+            </ul>
+
+            <!-- Right-side Navigation -->
+            <div class="d-flex align-items-center gap-2 mt-3 mt-xl-0">
+
+                <!-- Search -->
+                <form action="{% url 'browse' %}" method="get" class="m-0">
+                    <input class="nav-search d-none d-xxl-block"
+                           name="q"
+                           placeholder="Search...">
+                </form>
+
+                <!-- Dark Mode -->
+                <button class="icon-btn"
+                        id="themeBtn"
+                        type="button"
+                        title="Dark mode">
+                    🌓
+                </button>
+
+                {% if user.is_authenticated %}
+
+                    <span class="small text-muted d-none d-xxl-inline">
+                        Hi, {{ user.first_name|default:user.username }}
+                    </span>
+
+                    <!-- Logout -->
+                    <form method="post"
+                          action="{% url 'logout' %}"
+                          class="m-0">
+
+                        {% csrf_token %}
+
+                        <button class="btn btn-navy" type="submit">
+                            Log out
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <!-- Login -->
+                    <a class="btn btn-navy" href="{% url 'login' %}">
+                        Sign In
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+{% endwith %}
+
+<!-- Messages -->
+{% if messages %}
+    <div class="container mt-3">
+
+        {% for m in messages %}
+
+            <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags|default:'info' }}{% endif %} mb-0">
+                {{ m }}
+            </div>
+
+        {% endfor %}
+
+    </div>
+{% endif %}
+
+<!-- Main Page Content -->
+{% block content %}
+{% endblock %}
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="{% static 'app.js' %}"></script>
+
+</body>
+</html>

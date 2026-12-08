@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+<h1 class="fw-bold mb-1">{{ heading }}</h1>
+<p class="text-muted mb-0">{{ items|length }} item{{ items|length|pluralize }}{% if q %} matching “{{ q }}”{% endif %}</p>
+<form class="bigsearch mx-0" method="get" action="{% url 'browse' %}">{% if kind %}<input type="hidden" name="type" value="{{ kind }}">{% endif %}<input name="q" value="{{ q }}" placeholder="Search by name, place or category..."><button class="btn btn-navy">Search</button></form>
+</div></section>
+<div class="container">
+<div class="d-flex gap-2 mb-3 mt-4"><a class="pill {% if not kind %}active{% endif %}" href="{{ all_url }}">All</a><a class="pill {% if kind == 'lost' %}active{% endif %}" href="{{ lost_url }}">Lost</a><a class="pill {% if kind == 'found' %}active{% endif %}" href="{{ found_url }}">Found</a></div>
+<div class="row g-4 pb-5">
+{% for item in items %}{% include 'partials/item_card.html' %}{% empty %}
+<div class="col-12"><div class="panel text-center"><h5 class="fw-bold">Nothing here yet</h5><p class="text-muted">No {% if kind %}{{ kind }} {% endif %}items found{% if q %} for “{{ q }}”{% endif %}.</p><a class="cta cta-lost" href="{% url 'report' %}?type=lost">Report Lost Item →</a> <a class="cta cta-found ms-2" href="{% url 'report' %}?type=found">Report Found Item →</a></div></div>
+{% endfor %}
+</div></div>
+{% endblock %}

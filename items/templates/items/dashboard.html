@@ -1,0 +1,120 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Dashboard | Campus Lost & Found{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- Dashboard Heading -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold">Welcome, {{ request.user.username }}!</h2>
+            <p class="text-muted mb-0">
+                Manage and track the items you've reported.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'report' %}?type=lost"
+               class="btn btn-primary">
+                Report Lost Item
+            </a>
+
+            <a href="{% url 'report' %}?type=found"
+               class="btn btn-outline-primary">
+                Report Found Item
+            </a>
+        </div>
+    </div>
+
+    <hr class="mb-4">
+
+    <!-- Reported Items -->
+    <h4 class="fw-bold mb-4">My Reported Items</h4>
+
+    <div class="row g-4">
+
+        {% for item in my_items %}
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="card h-100 shadow-sm border-0">
+
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}"
+                             class="card-img-top"
+                             style="height: 210px; object-fit: cover;"
+                             alt="{{ item.title }}">
+                    {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center"
+                             style="height: 210px;">
+                            <span class="text-muted">No image uploaded</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="badge bg-primary">
+                                {{ item.get_item_type_display }}
+                            </span>
+
+                            <span class="badge bg-secondary">
+                                {{ item.get_status_display }}
+                            </span>
+                        </div>
+
+                        <h5 class="fw-bold">{{ item.title }}</h5>
+
+                        <p class="text-muted small mb-2">
+                            {{ item.description|truncatewords:20 }}
+                        </p>
+
+                        <p class="small mb-1">
+                            <strong>Category:</strong>
+                            {{ item.get_category_display }}
+                        </p>
+
+                        <p class="small mb-1">
+                            <strong>Location:</strong>
+                            {{ item.get_location_display }}
+                        </p>
+
+                        <p class="small mb-0">
+                            <strong>Date:</strong> {{ item.date }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12 text-center py-5">
+                <h5>No reports yet!</h5>
+                <p class="text-muted">
+                    Items you report will appear here.
+                </p>
+                <a href="{% url 'report' %}?type=lost"
+                   class="btn btn-primary">
+                    Report an Item
+                </a>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="mt-5">
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+            Back to Home
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

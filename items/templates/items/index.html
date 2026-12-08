@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lost and Found</title>
+</head>
+
+<body>
+
+    <h1>Recently reported</h1>
+
+    <!-- Item filters -->
+    <div style="margin-bottom:20px">
+
+        <a href="{% url 'home' %}">All</a>
+        |
+        <a href="?type=lost">Lost</a>
+        |
+        <a href="?type=found">Found</a>
+
+    </div>
+
+    <!-- Display items -->
+    {% for item in items %}
+
+        <div style="margin-bottom:16px">
+
+            <strong>
+                {{ item.get_item_type_display }}
+            </strong>:
+
+            {{ item.title }}
+
+            <br>
+
+            {{ item.get_location_display }} · {{ item.date }}
+
+            {% if item.image %}
+                <br>
+                <img src="{{ item.image.url }}" width="150">
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>No items yet.</p>
+
+    {% endfor %}
+
+    <!-- View all items -->
+    {% if not show_all and not kind %}
+
+        <div style="margin-top:20px">
+            <a href="?all=1">View all items</a>
+        </div>
+
+    {% endif %}
+
+</body>
+</html>

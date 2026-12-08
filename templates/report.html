@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{% if editing %}Edit Report{% else %}Report Item{% endif %}{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:760px"><div class="panel">
+<h3 class="fw-bold mb-1">{% if editing %}Edit your report{% else %}Report an item{% endif %}</h3><p class="text-muted">{% if editing %}Update the details below and save.{% else %}Tell us what you lost or found. Our system will look for matches automatically.{% endif %}</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<div class="btn-group w-100 mb-4"><input type="radio" class="btn-check" name="item_type" value="lost" id="lost" {% if form.item_type.value != 'found' %}checked{% endif %}><label class="btn btn-outline-danger" for="lost">I lost something</label>
+<input type="radio" class="btn-check" name="item_type" value="found" id="found" {% if form.item_type.value == 'found' %}checked{% endif %}><label class="btn btn-outline-success" for="found">I found something</label></div>
+{{ form.item_type.errors }}
+<div class="mb-3"><label class="form-label fw-semibold" for="{{ form.title.id_for_label }}">Item name</label>{{ form.title }}{{ form.title.errors }}</div>
+<div class="mb-3"><label class="form-label fw-semibold" for="{{ form.description.id_for_label }}">Description</label>{{ form.description }}{{ form.description.errors }}</div>
+<div class="mb-3"><label class="form-label fw-semibold" for="{{ form.appearance.id_for_label }}">Appearance</label>{{ form.appearance }}{{ form.appearance.errors }}<div class="form-text">Describe shape, size, material, pattern, pockets, design or other visible details.</div></div>
+<div class="row g-3 mb-3"><div class="col-md-6"><label class="form-label fw-semibold" for="{{ form.color.id_for_label }}">Colour</label>{{ form.color }}{{ form.color.errors }}</div><div class="col-md-6"><label class="form-label fw-semibold" for="{{ form.brand.id_for_label }}">Brand / model</label>{{ form.brand }}{{ form.brand.errors }}</div></div>
+<div class="mb-3"><label class="form-label fw-semibold" for="{{ form.distinctive_features.id_for_label }}">Unique identifying features</label>{{ form.distinctive_features }}{{ form.distinctive_features.errors }}<div class="form-text">Mention stickers, keychains, scratches, labels or unusual marks. Do not enter passwords or sensitive personal information.</div></div>
+<div class="row g-3 mb-3"><div class="col-md-6"><label class="form-label fw-semibold" for="{{ form.category.id_for_label }}">Category</label>{{ form.category }}{{ form.category.errors }}</div>
+<div class="col-md-6"><label class="form-label fw-semibold" for="{{ form.location.id_for_label }}">Location</label>{{ form.location }}{{ form.location.errors }}</div></div>
+<div class="row g-3 mb-3"><div class="col-md-6"><label class="form-label fw-semibold" for="{{ form.date_event.id_for_label }}">Date</label>{{ form.date_event }}{{ form.date_event.errors }}</div>
+<div class="col-md-6"><label class="form-label fw-semibold" for="{{ form.image.id_for_label }}">Photo</label>{{ form.image }}{{ form.image.errors }}{% if editing and item.image %}<small class="text-muted">Current photo kept unless you choose a new one.</small>{% endif %}</div></div>
+<div class="mb-4"><label class="form-label fw-semibold" for="{{ form.verification_detail.id_for_label }}">Hidden verification detail</label>{{ form.verification_detail }}{{ form.verification_detail.errors }}
+<div class="hint">🔒 Never shown publicly. Used later to confirm the real owner.</div></div>
+<button class="btn btn-navy w-100 py-2">{% if editing %}Save changes{% else %}Submit report{% endif %}</button></form></div></div>
+{% endblock %}
