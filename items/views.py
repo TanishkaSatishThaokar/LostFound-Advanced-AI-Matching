@@ -38,14 +38,20 @@ def _search(qs, q):
 
 
 def staff_required(view):
-    """Only admins (is_staff) may open the page. Others are sent away politely."""
     @login_required
     @wraps(view)
     def wrapper(request, *args, **kwargs):
+
+        print("USERNAME:", request.user.username)
+        print("STAFF:", request.user.is_staff)
+        print("SUPERUSER:", request.user.is_superuser)
+
         if not request.user.is_staff:
             messages.warning(request, 'That page is for admins only.')
             return redirect('home')
+
         return view(request, *args, **kwargs)
+
     return wrapper
 
 
